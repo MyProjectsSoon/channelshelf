@@ -2,6 +2,8 @@
 
 Sort your YouTube subscriptions into categories, on PC and on Android, as an installable web app.
 
+**Live app:** <https://shelf-b52dc.web.app>. Open it in Chrome and install it from the address bar (PC) or ⋮ → Install app (Android).
+
 - **Asks about every new subscription.** ChannelShelf reads your subscription list when you open it,
   every 5 minutes while it's open, and whenever you switch back to it. Each newly found channel brings
   up a "Which categories?" prompt. A channel can go in several categories.

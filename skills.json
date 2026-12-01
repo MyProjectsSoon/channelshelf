@@ -1,0 +1,9 @@
+{
+  "skills": [
+    {
+      "name": "deploy-channelshelf",
+      "path": ".claude/skills/deploy-channelshelf/SKILL.md",
+      "description": "Test, build and deploy ChannelShelf to Firebase Hosting (project shelf-b52dc)."
+    }
+  ]
+}
