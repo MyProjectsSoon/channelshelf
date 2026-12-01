@@ -11,8 +11,8 @@ Last run: 2026-12-01, on Windows 11 with Node 20.18.0. Demo checks used the loca
       empty-response guard, re-subscribe, renamed titles/thumbnails, uploads playlist id).
 - [x] `npm run typecheck`: no errors.
 - [x] `npm run build`: builds `dist/` with the service worker and manifest.
-- [ ] CI: `.github/workflows/test.yml` runs `npm test` and `npm run build` on every push to `main`. *Not verified until the
-      first push with this file.*
+- [x] CI: `.github/workflows/test.yml` runs `npm test` and `npm run build` on every push to `main`
+      (first run 46718678157 passed in 1m43s on 2026-12-01).
 
 ## 2. Demo mode (no Google account)
 
