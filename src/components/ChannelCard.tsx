@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Channel } from '../types';
 import { useData } from '../data/DataContext';
 import { CategoryChips } from './CategoryChips';
+import { chipStyle } from './CategoryIcon';
 
 export function ChannelAvatar({ channel, size = 44 }: { channel: Channel; size?: number }) {
   return channel.thumbnail ? (
@@ -31,7 +32,9 @@ export function ChannelCard({ channel, startOpen = false }: { channel: Channel; 
           <div className="channel-cats">
             {cats.length ? (
               cats.map((c) => (
-                <span key={c.id} className="mini-tag" style={{ ['--chip' as string]: c.color }}>{c.name}</span>
+                <span key={c.id} className={`mini-tag${c.emoji ? ' mini-tag-emoji' : ''}`} style={chipStyle(c)}>
+                  {c.emoji && `${c.emoji} `}{c.name}
+                </span>
               ))
             ) : (
               <span className="muted">No category</span>

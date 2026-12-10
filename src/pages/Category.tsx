@@ -5,12 +5,14 @@ import { useCategoryFeed } from '../data/useCategoryFeed';
 import { ChannelCard } from '../components/ChannelCard';
 import { VideoCard } from '../components/VideoCard';
 import { BackIcon, SyncIcon } from '../components/Icons';
+import { CategoryIcon } from '../components/CategoryIcon';
 
 export function CategoryPage() {
   const { id } = useParams();
-  const { categories, channels, ready, loadError } = useData();
+  const { categories, folders, channels, ready, loadError } = useData();
   const [tab, setTab] = useState<'feed' | 'channels'>('feed');
   const cat = categories.find((c) => c.id === id);
+  const folder = folders.find((f) => f.id === cat?.folderId);
   const list = Object.values(channels)
     .filter((c) => c.status !== 'unsubscribed' && c.categoryIds.includes(id ?? ''))
     .sort((a, b) => a.title.localeCompare(b.title));
@@ -23,9 +25,10 @@ export function CategoryPage() {
   return (
     <>
       <div className="page-head row">
-        <Link to="/" className="icon-btn mobile-only" aria-label="Back"><BackIcon /></Link>
-        <span className="dot dot-lg" style={{ background: cat.color }} />
+        <Link to={folder ? `/f/${folder.id}` : '/'} className="icon-btn mobile-only" aria-label="Back"><BackIcon /></Link>
+        <CategoryIcon cat={cat} size="lg" />
         <div className="grow">
+          {folder && <Link to={`/f/${folder.id}`} className="crumb">{folder.name} ›</Link>}
           <h1>{cat.name}</h1>
           <p className="muted">{list.length} channel{list.length === 1 ? '' : 's'}</p>
         </div>

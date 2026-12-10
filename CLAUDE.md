@@ -30,8 +30,13 @@ Run `npm test` and `npm run build` before deploying. `TEST_PLAN.md` lists the ma
   visible again (at least 60 s apart). `src/sync/diff.ts` decides what is new, removed or renamed. The first sync imports
   everything as "uncategorized" without prompting; later new channels get status `new` and appear in
   `src/components/CategoryPrompt.tsx`. A channel can belong to several categories.
-- **Storage** (`src/data/firestoreStore.ts`): Firestore under `users/{uid}/categories`, `users/{uid}/channels` and
-  `users/{uid}/meta/sync`. `firestore.rules` allows each user only their own subtree. Listener errors set
+- **Folders** (`src/data/folders.ts`, `src/pages/Folder.tsx`): one level only. A category has an optional `folderId`;
+  a folder page shows the combined feed of its categories. Deleting a folder moves its categories back to the top level.
+- **Category look** (`src/components/CategoryIcon.tsx`): each category shows either its `emoji` or its `color` dot.
+- **Display modes** (`src/theme.ts`): System, Light, Dark, Black, Sepia, saved per device in localStorage and applied as
+  `data-theme` on `<html>` before the first render. Colors live in CSS variables in `src/styles.css`.
+- **Storage** (`src/data/firestoreStore.ts`): Firestore under `users/{uid}/categories`, `users/{uid}/folders`,
+  `users/{uid}/channels` and `users/{uid}/meta/sync`. `firestore.rules` allows each user only their own subtree. Listener errors set
   `loadError`, which pages show in place of "Loading…".
 - **Feeds** (`src/data/useCategoryFeed.ts`): latest uploads per channel's uploads playlist, cached 15 minutes in memory
   and sessionStorage. Costs about 1 quota unit per channel (the daily limit is 10,000).

@@ -1,13 +1,36 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { useData } from '../data/DataContext';
-import { GearIcon, HomeIcon, ListIcon, SyncIcon } from './Icons';
+import { useState } from 'react';
+import { groupCategories } from '../data/folders';
+import { ChevronIcon, FolderIcon, GearIcon, HomeIcon, ListIcon, SyncIcon } from './Icons';
 import { CategoryPrompt } from './CategoryPrompt';
+import { CategoryIcon } from './CategoryIcon';
+
+/** Sidebar folders the user collapsed, remembered per device. */
+const CLOSED_KEY = 'channelshelf-closed-folders';
 
 export function Layout() {
   const { ytToken, signIn, mode } = useAuth();
-  const { syncing, syncNow, syncError, categories, uncategorized, channels } = useData();
+  const { syncing, syncNow, syncError, categories, folders, uncategorized, channels } = useData();
   const count = (id: string) => Object.values(channels).filter((c) => c.status !== 'unsubscribed' && c.categoryIds.includes(id)).length;
+  const { loose, groups } = groupCategories(categories, folders);
+  const [closed, setClosed] = useState<string[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(CLOSED_KEY) ?? '[]');
+    } catch {
+      return [];
+    }
+  });
+  const toggleFolder = (id: string) => {
+    const next = closed.includes(id) ? closed.filter((x) => x !== id) : [...closed, id];
+    setClosed(next);
+    try {
+      localStorage.setItem(CLOSED_KEY, JSON.stringify(next));
+    } catch {
+      /* ignore */
+    }
+  };
 
   return (
     <div className="shell">
@@ -22,13 +45,36 @@ export function Layout() {
         </nav>
         <div className="side-heading">Categories</div>
         <nav className="side-cats">
-          {categories.map((c) => (
+          {loose.map((c) => (
             <NavLink key={c.id} to={`/c/${c.id}`}>
-              <span className="dot" style={{ background: c.color }} /> <span className="grow">{c.name}</span>
+              <CategoryIcon cat={c} /> <span className="grow">{c.name}</span>
               <span className="muted small">{count(c.id)}</span>
             </NavLink>
           ))}
-          {!categories.length && <div className="muted small pad">No categories yet</div>}
+          {groups.map(({ folder, categories: inside }) => {
+            const open = !closed.includes(folder.id);
+            return (
+              <div key={folder.id} className="side-folder">
+                <div className="side-folder-row">
+                  <button className="side-toggle" onClick={() => toggleFolder(folder.id)} aria-expanded={open}
+                    aria-label={`${open ? 'Collapse' : 'Expand'} ${folder.name}`}>
+                    <ChevronIcon open={open} />
+                  </button>
+                  <NavLink to={`/f/${folder.id}`} className="grow">
+                    <FolderIcon size={18} /> <span className="grow">{folder.name}</span>
+                    <span className="muted small">{inside.length}</span>
+                  </NavLink>
+                </div>
+                {open && inside.map((c) => (
+                  <NavLink key={c.id} to={`/c/${c.id}`} className="side-nested">
+                    <CategoryIcon cat={c} /> <span className="grow">{c.name}</span>
+                    <span className="muted small">{count(c.id)}</span>
+                  </NavLink>
+                ))}
+              </div>
+            );
+          })}
+          {!categories.length && !folders.length && <div className="muted small pad">No categories yet</div>}
         </nav>
       </aside>
 

@@ -5,6 +5,7 @@ import { Layout } from './components/Layout';
 import { SignIn } from './pages/SignIn';
 import { Home } from './pages/Home';
 import { CategoryPage } from './pages/Category';
+import { FolderPage } from './pages/Folder';
 import { Channels } from './pages/Channels';
 import { Settings } from './pages/Settings';
 
@@ -18,6 +19,7 @@ function Gate() {
         <Route element={<Layout />}>
           <Route index element={<Home />} />
           <Route path="c/:id" element={<CategoryPage />} />
+          <Route path="f/:id" element={<FolderPage />} />
           <Route path="channels" element={<Channels />} />
           <Route path="settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/" replace />} />

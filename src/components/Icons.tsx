@@ -21,3 +21,9 @@ export const PlusIcon = () => (
 export const CheckIcon = () => (
   <svg {...p} width={14} height={14} strokeWidth={3}><path d="m5 12 5 5L20 7" /></svg>
 );
+export const FolderIcon = ({ size = 22 }: { size?: number }) => (
+  <svg {...p} width={size} height={size}><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+);
+export const ChevronIcon = ({ open }: { open?: boolean }) => (
+  <svg {...p} width={16} height={16} style={{ transform: open ? 'rotate(90deg)' : undefined, transition: 'transform .15s' }}><path d="m9 18 6-6-6-6" /></svg>
+);

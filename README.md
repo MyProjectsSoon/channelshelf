@@ -8,6 +8,9 @@ Sort your YouTube subscriptions into categories, on PC and on Android, as an ins
   every 5 minutes while it's open, and whenever you switch back to it. Each newly found channel brings
   up a "Which categories?" prompt. A channel can go in several categories.
 - **A video feed for each category.** It shows the latest uploads from just the channels in that category.
+- **Folders.** Group categories into folders (one level). A folder has its own feed combining its categories.
+- **Emoji or color.** Give each category an emoji or a color (Settings → Categories, tap the icon).
+- **Display modes.** System, Light, Dark, Black (for OLED phones) and Sepia (Settings → Appearance), per device.
 - **Notifications.** If the app is open in the background, you get a notification about a new subscription.
 - **Syncs between devices.** Categories are stored in Firebase Firestore, so your PC and phone show the same thing.
 - **Demo mode.** You can try everything without a Google account, using fake channels.

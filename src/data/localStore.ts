@@ -1,27 +1,32 @@
-import type { Category, Channel, SyncMeta } from '../types';
-import { sortCategories, type Store, type StoreState } from './store';
+import type { Category, Channel, Folder, SyncMeta } from '../types';
+import { sortCategories, sortFolders, type Store, type StoreState } from './store';
 import { statusForCategories } from '../sync/diff';
 
 interface Saved {
   categories: Category[];
+  folders: Folder[];
   channels: Record<string, Channel>;
   meta: SyncMeta | null;
 }
 
+const newId = () => Math.random().toString(36).slice(2, 10);
+
 /** Browser-only store used by demo mode (no Firebase needed). */
 export function createLocalStore(key = 'channelshelf-demo'): Store {
-  let data: Saved = { categories: [], channels: {}, meta: null };
+  let data: Saved = { categories: [], folders: [], channels: {}, meta: null };
   try {
     const raw = localStorage.getItem(key);
-    if (raw) data = JSON.parse(raw);
+    if (raw) data = { ...data, ...JSON.parse(raw) };
   } catch {
     /* storage unavailable: keep in memory */
   }
+  data.folders ??= [];
   const listeners = new Set<(s: StoreState) => void>();
 
   const snapshot = (): StoreState => ({
     ready: true,
     categories: sortCategories(data.categories),
+    folders: sortFolders(data.folders),
     channels: { ...data.channels },
     meta: data.meta,
   });
@@ -41,9 +46,9 @@ export function createLocalStore(key = 'channelshelf-demo'): Store {
       cb(snapshot());
       return () => listeners.delete(cb);
     },
-    async addCategory(name, color) {
-      const id = Math.random().toString(36).slice(2, 10);
-      data.categories.push({ id, name, color, order: Date.now(), createdAt: Date.now() });
+    async addCategory(name, color, folderId = null) {
+      const id = newId();
+      data.categories.push({ id, name, color, emoji: null, folderId, order: Date.now(), createdAt: Date.now() });
       commit();
       return id;
     },
@@ -62,6 +67,25 @@ export function createLocalStore(key = 'channelshelf-demo'): Store {
         c.categoryIds = c.categoryIds.filter((x) => x !== id);
         if (c.status === 'categorized') c.status = statusForCategories(c.categoryIds);
       }
+      commit();
+    },
+    async addFolder(name) {
+      const id = newId();
+      data.folders.push({ id, name, order: Date.now(), createdAt: Date.now() });
+      commit();
+      return id;
+    },
+    async updateFolder(id, patch) {
+      data.folders = data.folders.map((f) => (f.id === id ? { ...f, ...patch } : f));
+      commit();
+    },
+    async reorderFolders(ids) {
+      data.folders = data.folders.map((f) => ({ ...f, order: ids.indexOf(f.id) }));
+      commit();
+    },
+    async deleteFolder(id) {
+      data.folders = data.folders.filter((f) => f.id !== id);
+      data.categories = data.categories.map((c) => (c.folderId === id ? { ...c, folderId: null } : c));
       commit();
     },
     async putChannels(channels) {

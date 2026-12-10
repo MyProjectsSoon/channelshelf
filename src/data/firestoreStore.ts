@@ -10,8 +10,8 @@ import {
   type FirestoreError,
   type WriteBatch,
 } from 'firebase/firestore';
-import type { Category, Channel, SyncMeta } from '../types';
-import { emptyState, sortCategories, type Store, type StoreState } from './store';
+import type { Category, Channel, Folder, SyncMeta } from '../types';
+import { emptyState, sortCategories, sortFolders, type Store, type StoreState } from './store';
 import { statusForCategories } from '../sync/diff';
 
 const BATCH_LIMIT = 450;
@@ -28,15 +28,17 @@ export function createFirestoreStore(db: Firestore, uid: string): Store {
   const root = `users/${uid}`;
   const catCol = collection(db, root, 'categories');
   const chCol = collection(db, root, 'channels');
+  const folderCol = collection(db, root, 'folders');
   const metaDoc = doc(db, root, 'meta', 'sync');
   let channelsCache: Record<string, Channel> = {};
+  let categoriesCache: Category[] = [];
 
   return {
     watch(cb) {
       const state: StoreState = { ...emptyState };
-      const loaded = { cat: false, ch: false, meta: false };
+      const loaded = { cat: false, ch: false, meta: false, folders: false };
       const emit = () => {
-        state.ready = loaded.cat && loaded.ch && loaded.meta;
+        state.ready = loaded.cat && loaded.ch && loaded.meta && loaded.folders;
         cb({ ...state });
       };
       const onError = (e: FirestoreError) => {
@@ -49,10 +51,15 @@ export function createFirestoreStore(db: Firestore, uid: string): Store {
       };
       const unsubs = [
         onSnapshot(catCol, (snap) => {
-          state.categories = sortCategories(
+          state.categories = categoriesCache = sortCategories(
             snap.docs.map((d) => ({ ...(d.data() as Omit<Category, 'id'>), id: d.id })),
           );
           loaded.cat = true;
+          emit();
+        }, onError),
+        onSnapshot(folderCol, (snap) => {
+          state.folders = sortFolders(snap.docs.map((d) => ({ ...(d.data() as Omit<Folder, 'id'>), id: d.id })));
+          loaded.folders = true;
           emit();
         }, onError),
         onSnapshot(chCol, (snap) => {
@@ -71,9 +78,9 @@ export function createFirestoreStore(db: Firestore, uid: string): Store {
       return () => unsubs.forEach((u) => u());
     },
 
-    async addCategory(name, color) {
+    async addCategory(name, color, folderId = null) {
       const ref = doc(catCol);
-      await setDoc(ref, { name, color, order: Date.now(), createdAt: Date.now() });
+      await setDoc(ref, { name, color, emoji: null, folderId, order: Date.now(), createdAt: Date.now() });
       return ref.id;
     },
 
@@ -96,6 +103,28 @@ export function createFirestoreStore(db: Firestore, uid: string): Store {
       });
       const batch = writeBatch(db);
       batch.delete(doc(catCol, id));
+      await batch.commit();
+    },
+
+    async addFolder(name) {
+      const ref = doc(folderCol);
+      await setDoc(ref, { name, order: Date.now(), createdAt: Date.now() });
+      return ref.id;
+    },
+
+    async updateFolder(id, patch) {
+      await updateDoc(doc(folderCol, id), patch);
+    },
+
+    async reorderFolders(ids) {
+      await inBatches(db, ids, (b, id) => b.update(doc(folderCol, id), { order: ids.indexOf(id) }));
+    },
+
+    async deleteFolder(id) {
+      const inside = categoriesCache.filter((c) => c.folderId === id);
+      await inBatches(db, inside, (b, c) => b.update(doc(catCol, c.id), { folderId: null }));
+      const batch = writeBatch(db);
+      batch.delete(doc(folderCol, id));
       await batch.commit();
     },
 

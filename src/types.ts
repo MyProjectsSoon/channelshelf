@@ -5,6 +5,18 @@ export interface Category {
   id: string;
   name: string;
   color: string;
+  /** When set, shown instead of the color dot. Empty/null = use the color. */
+  emoji?: string | null;
+  /** Folder this category sits in (one level only). Empty/null = top level. */
+  folderId?: string | null;
+  order: number;
+  createdAt: number;
+}
+
+/** A named group of categories. Folders can't contain folders. */
+export interface Folder {
+  id: string;
+  name: string;
   order: number;
   createdAt: number;
 }
@@ -46,4 +58,11 @@ export interface Video {
 
 export const CATEGORY_COLORS = [
   '#ff5a4e', '#f5b83d', '#4fa3ff', '#3ccf8e', '#b17cff', '#ff7ab8', '#2ec4d6', '#a3a3a3',
+];
+
+/** Quick picks for the category emoji picker; any emoji can also be typed in. */
+export const CATEGORY_EMOJIS = [
+  '🎮', '🎵', '🎬', '📚', '🧪', '💻', '🤖', '🔧', '🍳', '🏋️', '⚽', '🏎️',
+  '✈️', '🌍', '🐾', '🌱', '🎨', '📷', '😂', '🎙️', '📰', '💰', '🧠', '🚀',
+  '🏠', '👶', '💄', '🛠️', '🎲', '🧘', '🎸', '⭐',
 ];
