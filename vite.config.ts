@@ -12,8 +12,8 @@ export default defineConfig({
         name: 'ChannelShelf',
         short_name: 'ChannelShelf',
         description: 'Sort your YouTube subscriptions into categories.',
-        theme_color: '#111214',
-        background_color: '#111214',
+        theme_color: '#7b4a29',
+        background_color: '#4a2b17',
         display: 'standalone',
         start_url: '/',
         icons: [
@@ -26,6 +26,23 @@ export default defineConfig({
         // Opens the app when the user taps a "new subscription" notification.
         importScripts: ['sw-notify.js'],
         navigateFallbackDenylist: [/^\/__\//],
+        // Keep the handwriting fonts after the first visit so the notepad look also works offline.
+        runtimeCaching: [
+          {
+            urlPattern: /^https:\/\/fonts\.googleapis\.com\//,
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'google-fonts-css' },
+          },
+          {
+            urlPattern: /^https:\/\/fonts\.gstatic\.com\//,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'google-fonts',
+              expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
       },
     }),
   ],
