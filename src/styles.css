@@ -1004,18 +1004,22 @@ html.is-dragging, html.is-dragging * { cursor: grabbing !important; }
 @media (min-width: 768px) { .toasts { bottom: 24px; } }
 .toast {
   pointer-events: auto; display: flex; align-items: center; gap: 6px; width: 100%;
-  padding: 6px 6px 6px 16px; border-radius: 12px; background: var(--text); color: var(--bg);
-  box-shadow: 0 8px 28px rgb(0 0 0 / 0.3); font-size: 14px; animation: up 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  padding: 6px 6px 6px 16px; border-radius: 12px; font-size: 15px; animation: up 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* A strip of leather, like the top bar and bottom nav of the notepad design. */
+  background: var(--leather-tex), linear-gradient(var(--leather), var(--leather-2));
+  color: var(--leather-ink); font-family: var(--font-body);
+  outline: 1px dashed var(--stitch); outline-offset: -5px;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.15);
 }
 .toast-error { border-left: 4px solid var(--danger); }
 .toast-msg { flex: 1; min-width: 0; padding: 6px 0; }
 .toast-action, .toast-close {
   flex: none; min-height: 36px; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; font-weight: 700;
 }
-.toast-action { padding: 0 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; font-size: 13px; }
-.toast-action:hover, .toast-close:hover { background: color-mix(in srgb, var(--bg) 14%, transparent); }
-.toast-close { width: 36px; font-size: 20px; line-height: 1; opacity: 0.7; }
-.toast :focus-visible { outline-color: var(--bg); }
+.toast-action { padding: 0 12px; color: var(--foil); text-transform: uppercase; letter-spacing: 0.04em; font-size: 13px; font-family: var(--font-ui); }
+.toast-action:hover, .toast-close:hover { background: rgb(255 255 255 / 0.12); }
+.toast-close { width: 36px; font-size: 20px; line-height: 1; opacity: 0.8; }
+.toast :focus-visible { outline-color: var(--foil); }
 
 /* Inline rename */
 .title-row { display: flex; align-items: center; gap: 2px; min-width: 0; }
