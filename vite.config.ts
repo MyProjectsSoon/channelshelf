@@ -46,6 +46,9 @@ export default defineConfig({
       },
     }),
   ],
+  // Always localhost:5173: the Firebase API key's site restrictions and the OAuth client only allow this port,
+  // so fail loudly if it's taken instead of quietly moving to 5174.
+  server: { port: 5173, strictPort: true },
   build: {
     chunkSizeWarningLimit: 600,
     rollupOptions: { output: { manualChunks: { firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'] } } },
