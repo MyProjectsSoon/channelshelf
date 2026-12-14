@@ -1,15 +1,15 @@
 import { useState, type CSSProperties } from 'react';
-import { CATEGORY_COLORS, CATEGORY_EMOJIS, type Category } from '../types';
+import { CATEGORY_COLORS, CATEGORY_EMOJIS, displayColor, type Category } from '../types';
 
 /** The color used for a category's chips and tints. Emoji categories use the neutral accent. */
 export function chipStyle(cat: Category): CSSProperties {
-  return { ['--chip' as string]: cat.emoji ? 'var(--accent)' : cat.color };
+  return { ['--chip' as string]: cat.emoji ? 'var(--accent)' : displayColor(cat.color) };
 }
 
 /** A category's emoji if it has one, otherwise its color dot. */
 export function CategoryIcon({ cat, size = 'md' }: { cat: Category; size?: 'md' | 'lg' }) {
   if (cat.emoji) return <span className={`cat-emoji${size === 'lg' ? ' cat-emoji-lg' : ''}`} aria-hidden>{cat.emoji}</span>;
-  return <span className={`dot${size === 'lg' ? ' dot-lg' : ''}`} style={{ background: cat.color }} />;
+  return <span className={`dot${size === 'lg' ? ' dot-lg' : ''}`} style={{ background: displayColor(cat.color) }} />;
 }
 
 /** Keeps the first emoji (grapheme) of what was typed or pasted. */
@@ -34,7 +34,7 @@ export function IconPicker({ cat, onPick }: { cat: Category; onPick(patch: Pick<
       {mode === 'color' ? (
         <div className="swatches">
           {CATEGORY_COLORS.map((c) => (
-            <button key={c} type="button" className={`swatch${!cat.emoji && c === cat.color ? ' on' : ''}`} style={{ background: c }}
+            <button key={c} type="button" className={`swatch${!cat.emoji && c === displayColor(cat.color) ? ' on' : ''}`} style={{ background: c }}
               aria-label={`Color ${c}`} onClick={() => onPick({ color: c, emoji: null })} />
           ))}
         </div>

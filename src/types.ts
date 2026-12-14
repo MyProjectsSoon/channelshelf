@@ -56,9 +56,21 @@ export interface Video {
   channelTitle: string;
 }
 
+/** Muted "vintage ink" colors that suit the notepad design: brick, mustard, slate, sage, violet, rose, teal, warm grey. */
 export const CATEGORY_COLORS = [
-  '#ff5a4e', '#f5b83d', '#4fa3ff', '#3ccf8e', '#b17cff', '#ff7ab8', '#2ec4d6', '#a3a3a3',
+  '#b5544a', '#c49a3c', '#5b7fa6', '#6e9672', '#8a72a8', '#b8718c', '#4f8f93', '#8f8778',
 ];
+
+/** The bright colors used before v2, mapped to their muted replacements so existing categories calm down too. */
+const LEGACY_COLORS: Record<string, string> = {
+  '#ff5a4e': '#b5544a', '#f5b83d': '#c49a3c', '#4fa3ff': '#5b7fa6', '#3ccf8e': '#6e9672',
+  '#b17cff': '#8a72a8', '#ff7ab8': '#b8718c', '#2ec4d6': '#4f8f93', '#a3a3a3': '#8f8778',
+};
+
+/** The color to show for a stored category color. */
+export function displayColor(color: string): string {
+  return LEGACY_COLORS[color.toLowerCase()] ?? color;
+}
 
 /** Quick picks for the category emoji picker; any emoji can also be typed in. */
 export const CATEGORY_EMOJIS = [
