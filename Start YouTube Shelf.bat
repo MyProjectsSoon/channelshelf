@@ -1,5 +1,5 @@
 @echo off
-title ChannelShelf
+title YouTube Shelf
 cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (
@@ -13,6 +13,6 @@ if not exist node_modules (
   call npm install
   if errorlevel 1 ( pause & exit /b 1 )
 )
-echo Starting ChannelShelf. Keep this window open while you use the app; close it to stop.
+echo Starting YouTube Shelf. Keep this window open while you use the app; close it to stop.
 call npm run dev -- --open
 pause

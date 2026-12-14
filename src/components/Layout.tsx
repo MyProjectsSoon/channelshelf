@@ -56,7 +56,7 @@ function Shell() {
       <div className="main">
         <header className="topbar">
           <div className="brand mobile-only">
-            <img src="/icon.svg" alt="" width={26} height={26} /> ChannelShelf
+            <img src="/icon.svg" alt="" width={26} height={26} /> YouTube Shelf
           </div>
           {mode === 'demo' && <span className="tag">Demo</span>}
           <div className="grow" />
@@ -124,7 +124,7 @@ function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="brand">
-        <img src="/icon.svg" alt="" width={28} height={28} /> ChannelShelf
+        <img src="/icon.svg" alt="" width={28} height={28} /> YouTube Shelf
       </div>
       <nav className="side-nav">
         <NavLink to="/" end><HomeIcon /> Home</NavLink>

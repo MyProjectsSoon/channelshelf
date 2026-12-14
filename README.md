@@ -1,10 +1,10 @@
-# ChannelShelf
+# YouTube Shelf
 
 Sort your YouTube subscriptions into categories, on PC and on Android, as an installable web app.
 
 **Live app:** <https://shelf-b52dc.web.app>. Open it in Chrome and install it from the address bar (PC) or ⋮ → Install app (Android).
 
-- **Asks about every new subscription.** ChannelShelf reads your subscription list when you open it,
+- **Asks about every new subscription.** YouTube Shelf reads your subscription list when you open it,
   every 5 minutes while it's open, and whenever you switch back to it. Each newly found channel brings
   up a "Which categories?" prompt. A channel can go in several categories.
 - **A video feed for each category.** It shows the latest uploads from just the channels in that category.
@@ -15,8 +15,8 @@ Sort your YouTube subscriptions into categories, on PC and on Android, as an ins
 - **Syncs between devices.** Categories are stored in Firebase Firestore, so your PC and phone show the same thing.
 - **Demo mode.** You can try everything without a Google account, using fake channels.
 
-> YouTube doesn't tell other apps when you press Subscribe. That's why ChannelShelf compares your
-> subscription list instead. The prompt appears the next time ChannelShelf is open or checks again,
+> YouTube doesn't tell other apps when you press Subscribe. That's why YouTube Shelf compares your
+> subscription list instead. The prompt appears the next time YouTube Shelf is open or checks again,
 > not at the moment you subscribe in the YouTube app.
 
 ## Run it on your computer
@@ -24,8 +24,8 @@ Sort your YouTube subscriptions into categories, on PC and on Android, as an ins
 1. Install **Node.js LTS** from <https://nodejs.org> (one time only).
 2. Unzip the `channelshelf` folder (for example onto your Desktop).
 3. Double-click the launcher for your system:
-   - Windows: **Start ChannelShelf.bat**
-   - Mac: **Start ChannelShelf.command** (the first time, right-click it → Open)
+   - Windows: **Start YouTube Shelf.bat**
+   - Mac: **Start YouTube Shelf.command** (the first time, right-click it → Open)
    - Linux: **start-channelshelf.sh**
 4. The first run installs dependencies (about a minute). Then the app opens in your browser at `http://localhost:5173`.
    Keep the launcher window open while you use the app, and close it to stop.

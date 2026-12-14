@@ -1,9 +1,9 @@
 ---
 name: deploy-channelshelf
-description: Test, build and deploy ChannelShelf to Firebase Hosting (project shelf-b52dc). Use when asked to deploy, publish or release ChannelShelf, or to update the live site.
+description: Test, build and deploy YouTube Shelf to Firebase Hosting (project shelf-b52dc). Use when asked to deploy, publish or release YouTube Shelf, or to update the live site.
 ---
 
-# Deploy ChannelShelf
+# Deploy YouTube Shelf
 
 Deploying changes the live site at https://shelf-b52dc.web.app. Confirm with the user before running the deploy step.
 

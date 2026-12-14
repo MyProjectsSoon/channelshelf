@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'ChannelShelf',
-        short_name: 'ChannelShelf',
+        name: 'YouTube Shelf',
+        short_name: 'YouTube Shelf',
         description: 'Sort your YouTube subscriptions into categories.',
         theme_color: '#7b4a29',
         background_color: '#4a2b17',

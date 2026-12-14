@@ -7,10 +7,10 @@ export function SignIn() {
     <div className="signin">
       <div className="signin-card">
         <img src="/icon.svg" alt="" width={64} height={64} />
-        <h1>ChannelShelf</h1>
+        <h1>YouTube Shelf</h1>
         <p className="muted">
           Sort your YouTube subscriptions into categories. Each time you subscribe to a new channel,
-          ChannelShelf asks where it belongs, and each category gets its own video feed.
+          YouTube Shelf asks where it belongs, and each category gets its own video feed.
         </p>
         {firebaseConfigured ? (
           <button className="btn btn-primary btn-wide" onClick={signIn}>Sign in with Google</button>
@@ -24,7 +24,7 @@ export function SignIn() {
           Try the demo
         </button>
         {error && <div className="banner banner-error">{error}</div>}
-        <p className="muted small">Read-only access to your subscriptions. ChannelShelf never subscribes or unsubscribes for you.</p>
+        <p className="muted small">Read-only access to your subscriptions. YouTube Shelf never subscribes or unsubscribes for you.</p>
       </div>
     </div>
   );

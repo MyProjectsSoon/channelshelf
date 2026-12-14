@@ -1,4 +1,4 @@
-# ChannelShelf test plan
+# YouTube Shelf test plan
 
 Run before each deploy. Tick an item only when it was actually checked, and write down how.
 `[x]` = verified, `[ ]` = not yet verified (the reason is noted).

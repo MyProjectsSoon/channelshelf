@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <!-- ChannelShelf: a yellow legal pad with a play mark, on stitched leather (matches the notepad design). -->
+  <!-- YouTube Shelf: a yellow legal pad with a play mark, on stitched leather (matches the notepad design). -->
   <defs>
     <linearGradient id="leather" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#8a5532"/>

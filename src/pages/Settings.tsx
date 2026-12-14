@@ -172,7 +172,7 @@ export function Settings() {
       <section className="panel">
         <h2>New subscriptions</h2>
         <p className="muted">
-          ChannelShelf checks your subscriptions when you open it and every 5 minutes while it's open.
+          YouTube Shelf checks your subscriptions when you open it and every 5 minutes while it's open.
           {meta?.lastSyncAt ? ` Last checked ${timeAgo(new Date(meta.lastSyncAt).toISOString())}.` : ''}
         </p>
         <div className="row wrap">

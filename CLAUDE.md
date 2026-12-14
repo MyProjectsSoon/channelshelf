@@ -1,4 +1,4 @@
-# ChannelShelf
+# YouTube Shelf
 
 Installable web app (PWA) that sorts the user's YouTube subscriptions into categories, for PC and Android Chrome.
 React 18 + Vite 5 + TypeScript, Firebase Auth (Google, `youtube.readonly` scope) and Firestore. Hosted on Firebase Hosting.
