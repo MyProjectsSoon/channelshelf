@@ -27,9 +27,18 @@ Last run: 2026-12-01, on Windows 11 with Node 20.18.0. Demo checks used the loca
 - [x] All channels → "No category" filter (`/channels?filter=none`) lists exactly the uncategorized channels after a full reload,
       so the data persists in localStorage.
 - [x] No errors in the browser console during the run.
-- [ ] Delete a category (Settings): channels keep their other categories. *Not verified: it uses a `confirm()` dialog,
-      which wasn't clicked through in automation. Check by hand.*
-- [ ] Rename, recolor and reorder a category (Settings). *Not verified.*
+- [x] Delete a category (category page trash button): it disappears at once and a toast offers Undo; Undo brings it back
+      with the same position and the channel that had it (2026-12-14, demo, desktop browser).
+- [x] Delete a folder with two categories, then Ctrl+Z: the folder and both categories inside it come back (2026-12-14).
+- [x] Drag and drop with the mouse (2026-12-14, demo, 1280 px): a Home card into a folder, a sidebar category out of a
+      folder, a channel from All channels onto a sidebar category, Settings rows by the handle. Each shows a toast; no navigation.
+- [x] Keyboard drag on Home: Space, ArrowRight, Space reorders; Space, ArrowDown, Space moves a card into the folder below.
+- [x] Phone width (375 px), simulated touch events: a quick swipe on a channel scrolls and does not start a drag; a 350 ms
+      press then move shows the "Drop on a category" tray, and dropping adds the channel. Press-and-drag reorders Home cards.
+      *Real Android Chrome not checked: needs a phone.*
+- [x] Inline rename: double-click a category title, type, Enter. "/" opens the channel search; Esc clears it.
+- [ ] Rename by tapping the title on a real touch screen. *Not verified on a device.*
+- [ ] Recolor a category (Settings). *Not verified.*
 
 ## 3. Real account (Firebase + YouTube)
 

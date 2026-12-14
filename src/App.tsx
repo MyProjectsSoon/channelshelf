@@ -8,6 +8,7 @@ import { CategoryPage } from './pages/Category';
 import { FolderPage } from './pages/Folder';
 import { Channels } from './pages/Channels';
 import { Settings } from './pages/Settings';
+import { ToastProvider } from './components/Toast';
 
 function Gate() {
   const { user, loading } = useAuth();
@@ -32,9 +33,11 @@ function Gate() {
 export default function App() {
   return (
     <AuthProvider>
-      <BrowserRouter>
-        <Gate />
-      </BrowserRouter>
+      <ToastProvider>
+        <BrowserRouter>
+          <Gate />
+        </BrowserRouter>
+      </ToastProvider>
     </AuthProvider>
   );
 }

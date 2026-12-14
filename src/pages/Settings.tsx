@@ -1,37 +1,58 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { useAuth } from '../auth/AuthContext';
 import { useData } from '../data/DataContext';
+import { useOrganize } from '../data/useOrganize';
 import type { Category, Folder } from '../types';
 import { notificationsEnabled, notificationsSupported, setNotificationsEnabled } from '../notify';
 import { timeAgo } from '../components/VideoCard';
 import { CategoryIcon, IconPicker } from '../components/CategoryIcon';
-import { FolderIcon } from '../components/Icons';
+import { FolderIcon, GripIcon } from '../components/Icons';
 import { getTheme, setTheme, THEMES, type ThemeId } from '../theme';
+import { dndId } from '../dnd/model';
+import { useSortableItem } from '../dnd/useSortableItem';
+
+/** Name field that saves on blur/Enter and follows renames made elsewhere (e.g. inline on the category page). */
+function NameInput({ value, label, onSave }: { value: string; label: string; onSave(name: string): void }) {
+  const [name, setName] = useState(value);
+  useEffect(() => setName(value), [value]);
+  return (
+    <input
+      className="grow"
+      value={name}
+      maxLength={40}
+      onChange={(e) => setName(e.target.value)}
+      onBlur={() => (name.trim() && name.trim() !== value ? onSave(name.trim()) : setName(value))}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') e.currentTarget.blur();
+        if (e.key === 'Escape') {
+          setName(value);
+          e.currentTarget.blur();
+        }
+      }}
+      aria-label={label}
+    />
+  );
+}
 
 function CategoryRow({ cat, index, total, move }: { cat: Category; index: number; total: number; move(dir: -1 | 1): void }) {
   const { store, folders } = useData();
-  const [name, setName] = useState(cat.name);
+  const organize = useOrganize();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const s = useSortableItem({ kind: 'cat', area: 'set', id: cat.id, label: cat.name });
   return (
-    <div className="setting-cat">
+    <div ref={s.setNodeRef} style={s.style} className={`setting-cat ${s.className}`}>
       <div className="row">
+        <button type="button" className="drag-handle" {...s.gripProps} aria-label={`Drag to reorder ${cat.name}`} title="Drag to reorder">
+          <GripIcon />
+        </button>
         <button className="swatch icon-swatch" onClick={() => setPickerOpen((o) => !o)} aria-label="Change emoji or color" aria-expanded={pickerOpen}>
           <CategoryIcon cat={cat} />
         </button>
-        <input
-          className="grow"
-          value={name}
-          maxLength={40}
-          onChange={(e) => setName(e.target.value)}
-          onBlur={() => name.trim() && name !== cat.name && store.updateCategory(cat.id, { name: name.trim() })}
-          aria-label="Category name"
-        />
-        <button className="icon-btn" disabled={index === 0} onClick={() => move(-1)} aria-label="Move up">↑</button>
-        <button className="icon-btn" disabled={index === total - 1} onClick={() => move(1)} aria-label="Move down">↓</button>
-        <button
-          className="btn btn-small btn-danger"
-          onClick={() => confirm(`Delete "${cat.name}"? Channels stay subscribed; they just lose this category.`) && store.deleteCategory(cat.id)}
-        >
+        <NameInput value={cat.name} label="Category name" onSave={(name) => store.updateCategory(cat.id, { name })} />
+        <button className="icon-btn reorder-btn" disabled={index === 0} onClick={() => move(-1)} aria-label={`Move ${cat.name} up`}>↑</button>
+        <button className="icon-btn reorder-btn" disabled={index === total - 1} onClick={() => move(1)} aria-label={`Move ${cat.name} down`}>↓</button>
+        <button className="btn btn-small btn-danger" onClick={() => organize.deleteCategory(cat.id)} title="Delete (you can undo)">
           Delete
         </button>
       </div>
@@ -41,7 +62,7 @@ function CategoryRow({ cat, index, total, move }: { cat: Category; index: number
           <span className="muted small">Folder</span>
           <select
             value={folders.some((f) => f.id === cat.folderId) ? (cat.folderId as string) : ''}
-            onChange={(e) => store.updateCategory(cat.id, { folderId: e.target.value || null })}
+            onChange={(e) => organize.placeCategory(cat.id, { overId: null, folderId: e.target.value || null })}
             aria-label={`Folder for ${cat.name}`}
           >
             <option value="">None (top level)</option>
@@ -57,29 +78,20 @@ function CategoryRow({ cat, index, total, move }: { cat: Category; index: number
 }
 
 function FolderRow({ folder, index, total, move }: { folder: Folder; index: number; total: number; move(dir: -1 | 1): void }) {
-  const { store, categories } = useData();
-  const [name, setName] = useState(folder.name);
-  const inside = categories.filter((c) => c.folderId === folder.id).length;
+  const { store } = useData();
+  const organize = useOrganize();
+  const s = useSortableItem({ kind: 'folder', area: 'set', id: folder.id, label: `folder ${folder.name}` });
   return (
-    <div className="setting-cat">
+    <div ref={s.setNodeRef} style={s.style} className={`setting-cat ${s.className}`}>
       <div className="row">
+        <button type="button" className="drag-handle" {...s.gripProps} aria-label={`Drag to reorder ${folder.name}`} title="Drag to reorder">
+          <GripIcon />
+        </button>
         <span className="swatch icon-swatch" aria-hidden><FolderIcon size={16} /></span>
-        <input
-          className="grow"
-          value={name}
-          maxLength={40}
-          onChange={(e) => setName(e.target.value)}
-          onBlur={() => name.trim() && name !== folder.name && store.updateFolder(folder.id, { name: name.trim() })}
-          aria-label="Folder name"
-        />
-        <button className="icon-btn" disabled={index === 0} onClick={() => move(-1)} aria-label="Move up">↑</button>
-        <button className="icon-btn" disabled={index === total - 1} onClick={() => move(1)} aria-label="Move down">↓</button>
-        <button
-          className="btn btn-small btn-danger"
-          onClick={() =>
-            confirm(`Delete folder "${folder.name}"?${inside ? ` Its ${inside} categor${inside === 1 ? 'y moves' : 'ies move'} back to the top level.` : ''}`) &&
-            store.deleteFolder(folder.id)}
-        >
+        <NameInput value={folder.name} label="Folder name" onSave={(name) => store.updateFolder(folder.id, { name })} />
+        <button className="icon-btn reorder-btn" disabled={index === 0} onClick={() => move(-1)} aria-label={`Move ${folder.name} up`}>↑</button>
+        <button className="icon-btn reorder-btn" disabled={index === total - 1} onClick={() => move(1)} aria-label={`Move ${folder.name} down`}>↓</button>
+        <button className="btn btn-small btn-danger" onClick={() => organize.deleteFolder(folder.id)} title="Delete (its categories move to the top level; you can undo)">
           Delete
         </button>
       </div>
@@ -127,11 +139,13 @@ export function Settings() {
 
       <section className="panel">
         <h2>Folders</h2>
-        <p className="muted small">Folders group categories (one level). Each folder gets a combined feed.</p>
-        {folders.map((f, i) => (
-          <FolderRow key={f.id} folder={f} index={i} total={folders.length}
-            move={(d) => store.reorderFolders(swap(folders.map((x) => x.id), i, d))} />
-        ))}
+        <p className="muted small">Folders group categories (one level). Each folder gets a combined feed. Drag the handle (or press Space on it, then the arrow keys) to reorder.</p>
+        <SortableContext items={folders.map((f) => dndId('set', 'folder', f.id))} strategy={verticalListSortingStrategy}>
+          {folders.map((f, i) => (
+            <FolderRow key={f.id} folder={f} index={i} total={folders.length}
+              move={(d) => store.reorderFolders(swap(folders.map((x) => x.id), i, d))} />
+          ))}
+        </SortableContext>
         <form className="row new-folder" onSubmit={async (e) => {
           e.preventDefault();
           if (!folderName.trim()) return;
@@ -145,11 +159,13 @@ export function Settings() {
 
       <section className="panel">
         <h2>Categories</h2>
-        <p className="muted small">Tap the icon to choose an emoji or a color.</p>
-        {categories.map((c, i) => (
-          <CategoryRow key={c.id} cat={c} index={i} total={categories.length}
-            move={(d) => store.reorderCategories(swap(categories.map((x) => x.id), i, d))} />
-        ))}
+        <p className="muted small">Tap the icon to choose an emoji or a color. Deleting can be undone from the message that appears.</p>
+        <SortableContext items={categories.map((c) => dndId('set', 'cat', c.id))} strategy={verticalListSortingStrategy}>
+          {categories.map((c, i) => (
+            <CategoryRow key={c.id} cat={c} index={i} total={categories.length}
+              move={(d) => store.reorderCategories(swap(categories.map((x) => x.id), i, d))} />
+          ))}
+        </SortableContext>
         {!categories.length && <p className="muted">No categories yet. Create one from Home.</p>}
       </section>
 
@@ -182,6 +198,17 @@ export function Settings() {
         {notificationsSupported() && Notification.permission === 'denied' && (
           <p className="muted small">Notifications are blocked for this site. Allow them in your browser's site settings.</p>
         )}
+      </section>
+
+      <section className="panel">
+        <h2>Keyboard shortcuts</h2>
+        <dl className="shortcuts">
+          <dt><kbd className="kbd">/</kbd></dt><dd>Search channels</dd>
+          <dt><kbd className="kbd">Esc</kbd></dt><dd>Close or cancel (prompt, rename, search, drag)</dd>
+          <dt><kbd className="kbd">Ctrl</kbd> + <kbd className="kbd">Z</kbd></dt><dd>Undo the last delete or move while its message is showing</dd>
+          <dt><kbd className="kbd">Space</kbd></dt><dd>On a category or folder: pick it up, move it with the arrow keys, then Space again to drop</dd>
+          <dt>Double-click</dt><dd>A category or folder title to rename it</dd>
+        </dl>
       </section>
 
       <section className="panel">

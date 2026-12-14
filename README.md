@@ -87,7 +87,7 @@ hosted on, and redeploy. Then in Cloud Console, go to **Credentials → OAuth cl
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Dev server |
-| `npm test` | Unit tests for the subscription diff |
+| `npm test` | Unit tests (subscription diff, folders, organize/undo, drag-and-drop rules) |
 | `npm run build` | Type check + production build into `dist/` |
 
 Code map:

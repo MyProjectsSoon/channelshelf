@@ -1,6 +1,7 @@
 import type { Category, Channel, Folder, SyncMeta } from '../types';
 import { sortCategories, sortFolders, type Store, type StoreState } from './store';
 import { statusForCategories } from '../sync/diff';
+import { planCategoryRestore, planFolderRestore } from './organize';
 
 interface Saved {
   categories: Category[];
@@ -60,6 +61,15 @@ export function createLocalStore(key = 'channelshelf-demo'): Store {
       data.categories = data.categories.map((c) => ({ ...c, order: ids.indexOf(c.id) }));
       commit();
     },
+    async moveCategory(id, folderId, ids) {
+      const pos = new Map(ids.map((x, i) => [x, i]));
+      data.categories = data.categories.map((c) => ({
+        ...c,
+        order: pos.get(c.id) ?? c.order,
+        ...(c.id === id ? { folderId } : {}),
+      }));
+      commit();
+    },
     async deleteCategory(id) {
       data.categories = data.categories.filter((c) => c.id !== id);
       for (const c of Object.values(data.channels)) {
@@ -67,6 +77,13 @@ export function createLocalStore(key = 'channelshelf-demo'): Store {
         c.categoryIds = c.categoryIds.filter((x) => x !== id);
         if (c.status === 'categorized') c.status = statusForCategories(c.categoryIds);
       }
+      commit();
+    },
+    async restoreCategory(snap) {
+      for (const p of planCategoryRestore(snap, data.channels)) {
+        data.channels[p.id] = { ...data.channels[p.id], ...p.patch };
+      }
+      data.categories = [...data.categories.filter((c) => c.id !== snap.category.id), { ...snap.category }];
       commit();
     },
     async addFolder(name) {
@@ -86,6 +103,12 @@ export function createLocalStore(key = 'channelshelf-demo'): Store {
     async deleteFolder(id) {
       data.folders = data.folders.filter((f) => f.id !== id);
       data.categories = data.categories.map((c) => (c.folderId === id ? { ...c, folderId: null } : c));
+      commit();
+    },
+    async restoreFolder(snap) {
+      const back = new Set(planFolderRestore(snap, data.categories));
+      data.folders = [...data.folders.filter((f) => f.id !== snap.folder.id), { ...snap.folder }];
+      data.categories = data.categories.map((c) => (back.has(c.id) ? { ...c, folderId: snap.folder.id } : c));
       commit();
     },
     async putChannels(channels) {

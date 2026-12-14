@@ -1,43 +1,77 @@
-import { useState } from 'react';
+import { forwardRef, useState, type AnchorHTMLAttributes } from 'react';
 import { Link } from 'react-router-dom';
-import { useData } from '../data/DataContext';
-import { CATEGORY_COLORS, type Category, type Channel } from '../types';
+import type { Category, Channel } from '../types';
 import { CategoryIcon, chipStyle } from './CategoryIcon';
 import { PlusIcon } from './Icons';
+import { useOrganize } from '../data/useOrganize';
+import { useSortableItem } from '../dnd/useSortableItem';
+import type { Area } from '../dnd/model';
 
 export const plural = (n: number, word: string, many = `${word}s`) => `${n} ${n === 1 ? word : many}`;
 
-export function CategoryCard({ cat, active }: { cat: Category; active: Channel[] }) {
+type CardProps = { cat: Category; active: Channel[] } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>;
+
+export const CategoryCard = forwardRef<HTMLAnchorElement, CardProps>(function CategoryCard(
+  { cat, active, className, style, ...rest },
+  ref,
+) {
   const list = active.filter((ch) => ch.categoryIds.includes(cat.id));
   return (
-    <Link to={`/c/${cat.id}`} className={`cat-card${cat.emoji ? ' cat-card-emoji' : ''}`} style={chipStyle(cat)}>
+    <Link
+      ref={ref}
+      to={`/c/${cat.id}`}
+      className={`cat-card${cat.emoji ? ' cat-card-emoji' : ''}${className ? ` ${className}` : ''}`}
+      style={{ ...chipStyle(cat), ...style }}
+      {...rest}
+    >
       {cat.emoji && <CategoryIcon cat={cat} size="lg" />}
       <div className="cat-name">{cat.name}</div>
       <div className="muted small">{plural(list.length, 'channel')}</div>
       <div className="avatar-stack">
         {list.slice(0, 5).map((ch) => (
-          <img key={ch.id} src={ch.thumbnail} alt="" referrerPolicy="no-referrer" />
+          <img key={ch.id} src={ch.thumbnail} alt="" referrerPolicy="no-referrer" draggable={false} />
         ))}
         {list.length > 5 && <span className="more">+{list.length - 5}</span>}
       </div>
     </Link>
   );
+});
+
+/** A category card that can be dragged (reorder, or move into/out of a folder). `container` = folder it's shown in. */
+export function SortableCategoryCard({ cat, active, area, container }: { cat: Category; active: Channel[]; area: Area; container: string | null }) {
+  const s = useSortableItem({ kind: 'cat', area, id: cat.id, container, label: cat.name });
+  return (
+    <CategoryCard ref={s.setNodeRef} cat={cat} active={active} style={s.style} className={s.className} {...s.handleProps} />
+  );
 }
 
 /** Dashed card with a name field that creates a category (inside a folder when folderId is given). */
-export function NewCategoryCard({ folderId = null }: { folderId?: string | null }) {
-  const { store, categories } = useData();
+export function NewCategoryCard({ folderId = null, autoFocus = false }: { folderId?: string | null; autoFocus?: boolean }) {
+  const { createCategory } = useOrganize();
   const [name, setName] = useState('');
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
-    await store.addCategory(name.trim(), CATEGORY_COLORS[categories.length % CATEGORY_COLORS.length], folderId);
+    await createCategory(name, folderId);
     setName('');
   };
   return (
     <form className="cat-card cat-new" onSubmit={add}>
       <PlusIcon />
-      <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New category" maxLength={40} aria-label="New category name" />
+      <input
+        value={name}
+        autoFocus={autoFocus}
+        onChange={(e) => setName(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            setName('');
+            e.currentTarget.blur();
+          }
+        }}
+        placeholder="New category"
+        maxLength={40}
+        aria-label="New category name"
+      />
       {name.trim() && <button className="btn btn-small btn-primary">Create</button>}
     </form>
   );

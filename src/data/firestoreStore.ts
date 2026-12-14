@@ -13,6 +13,7 @@ import {
 import type { Category, Channel, Folder, SyncMeta } from '../types';
 import { emptyState, sortCategories, sortFolders, type Store, type StoreState } from './store';
 import { statusForCategories } from '../sync/diff';
+import { definedOnly, planCategoryRestore, planFolderRestore } from './organize';
 
 const BATCH_LIMIT = 450;
 
@@ -92,6 +93,12 @@ export function createFirestoreStore(db: Firestore, uid: string): Store {
       await inBatches(db, ids, (b, id) => b.update(doc(catCol, id), { order: ids.indexOf(id) }));
     },
 
+    async moveCategory(id, folderId, ids) {
+      await inBatches(db, ids.map((cid, i) => [cid, i] as const), (b, [cid, i]) =>
+        b.update(doc(catCol, cid), cid === id ? { order: i, folderId } : { order: i }),
+      );
+    },
+
     async deleteCategory(id) {
       const affected = Object.values(channelsCache).filter((c) => c.categoryIds.includes(id));
       await inBatches(db, affected, (b, c) => {
@@ -104,6 +111,14 @@ export function createFirestoreStore(db: Firestore, uid: string): Store {
       const batch = writeBatch(db);
       batch.delete(doc(catCol, id));
       await batch.commit();
+    },
+
+    async restoreCategory(snap) {
+      const { id, ...rest } = snap.category;
+      // Category first, so channels never point at a category that doesn't exist yet.
+      await setDoc(doc(catCol, id), definedOnly(rest));
+      const patches = planCategoryRestore(snap, channelsCache);
+      await inBatches(db, patches, (b, p) => b.update(doc(chCol, p.id), p.patch));
     },
 
     async addFolder(name) {
@@ -126,6 +141,13 @@ export function createFirestoreStore(db: Firestore, uid: string): Store {
       const batch = writeBatch(db);
       batch.delete(doc(folderCol, id));
       await batch.commit();
+    },
+
+    async restoreFolder(snap) {
+      const { id, ...rest } = snap.folder;
+      await setDoc(doc(folderCol, id), definedOnly(rest));
+      const back = planFolderRestore(snap, categoriesCache);
+      await inBatches(db, back, (b, cid) => b.update(doc(catCol, cid), { folderId: id }));
     },
 
     async putChannels(channels) {

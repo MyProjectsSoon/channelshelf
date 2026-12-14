@@ -27,3 +27,12 @@ export const FolderIcon = ({ size = 22 }: { size?: number }) => (
 export const ChevronIcon = ({ open }: { open?: boolean }) => (
   <svg {...p} width={16} height={16} style={{ transform: open ? 'rotate(90deg)' : undefined, transition: 'transform .15s' }}><path d="m9 18 6-6-6-6" /></svg>
 );
+export const PencilIcon = ({ size = 16 }: { size?: number }) => (
+  <svg {...p} width={size} height={size}><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>
+);
+export const TrashIcon = ({ size = 18 }: { size?: number }) => (
+  <svg {...p} width={size} height={size}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+);
+export const GripIcon = ({ size = 16 }: { size?: number }) => (
+  <svg {...p} width={size} height={size} fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.6" /><circle cx="15" cy="6" r="1.6" /><circle cx="9" cy="12" r="1.6" /><circle cx="15" cy="12" r="1.6" /><circle cx="9" cy="18" r="1.6" /><circle cx="15" cy="18" r="1.6" /></svg>
+);

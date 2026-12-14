@@ -12,7 +12,7 @@ React 18 + Vite 5 + TypeScript, Firebase Auth (Google, `youtube.readonly` scope)
 | --- | --- |
 | `npm install` | Install dependencies |
 | `npm run dev` | Vite dev server on http://localhost:5173 (`-- --open` opens the browser) |
-| `npm test` | Vitest unit tests (`src/sync/diff.test.ts`) |
+| `npm test` | Vitest unit tests (`src/**/*.test.ts`: sync diff, folders, organize/undo, drag-and-drop rules) |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run build` | Typecheck + production build into `dist/` (includes the service worker) |
 | `npm run deploy` | Build, then `firebase deploy` (Firestore rules + Hosting) |
@@ -32,6 +32,13 @@ Run `npm test` and `npm run build` before deploying. `TEST_PLAN.md` lists the ma
   `src/components/CategoryPrompt.tsx`. A channel can belong to several categories.
 - **Folders** (`src/data/folders.ts`, `src/pages/Folder.tsx`): one level only. A category has an optional `folderId`;
   a folder page shows the combined feed of its categories. Deleting a folder moves its categories back to the top level.
+- **Drag and drop** (`src/dnd/`, @dnd-kit): one `DndContext` in `Layout`. `src/dnd/model.ts` (pure, tested) says what can
+  be dropped where; ids are prefixed by area (`home:cat:<id>`, `side:folder:<id>`). Reorder categories/folders, move a
+  category into or out of a folder (Home, sidebar, Settings, folder page), drop a channel on a sidebar category (phones get
+  a drop tray). Mouse: 6 px move; touch: 250 ms press; keyboard: Space, arrows, Space.
+- **Undo** (`src/data/useOrganize.ts`, `src/data/organize.ts`, `src/components/Toast.tsx`): deletes and moves happen at
+  once and show a toast with Undo (Ctrl/Cmd+Z works too). Snapshots restore categories/folders with the same id, order
+  and channel memberships via `Store.restoreCategory` / `restoreFolder`.
 - **Category look** (`src/components/CategoryIcon.tsx`): each category shows either its `emoji` or its `color` dot.
 - **Display modes** (`src/theme.ts`): System, Light, Dark, Black, Sepia, saved per device in localStorage and applied as
   `data-theme` on `<html>` before the first render. Colors live in CSS variables in `src/styles.css`.
