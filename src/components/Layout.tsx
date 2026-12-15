@@ -44,10 +44,37 @@ function useShortcuts() {
   }, [navigate]);
 }
 
+/** Re-render every `ms` so "sync 3m" stays current. */
+function useTick(ms: number) {
+  const [, setN] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setN((n) => n + 1), ms);
+    return () => clearInterval(t);
+  }, [ms]);
+}
+
+/** Folder name as a workspace label: lower case, spaces as dashes, short. */
+export function workspaceName(name: string) {
+  const s = name.trim().toLowerCase().replace(/\s+/g, '-');
+  return s.length > 14 ? `${s.slice(0, 13)}…` : s;
+}
+
+/** "sync 2m" style age of the last sync. */
+export function sinceLabel(at: number | undefined, now = Date.now()) {
+  if (!at) return 'sync';
+  const m = Math.floor((now - at) / 60_000);
+  if (m < 1) return 'synced';
+  if (m < 60) return `sync ${m}m`;
+  const h = Math.floor(m / 60);
+  return h < 24 ? `sync ${h}h` : `sync ${Math.floor(h / 24)}d`;
+}
+
 function Shell() {
   const { ytToken, signIn, mode } = useAuth();
-  const { syncing, syncNow, syncError, uncategorized } = useData();
+  const { syncing, syncNow, syncError, uncategorized, folders, meta } = useData();
+  const sortedFolders = [...folders].sort((a, b) => a.order - b.order);
   useShortcuts();
+  useTick(30_000);
 
   return (
     <div className="shell">
@@ -55,13 +82,16 @@ function Shell() {
 
       <div className="main">
         <header className="topbar">
-          <div className="brand mobile-only">
-            <img src="/icon.svg" alt="" width={26} height={26} /> YouTube Shelf
-          </div>
-          {mode === 'demo' && <span className="tag">Demo</span>}
-          <div className="grow" />
-          <button className="icon-btn" onClick={syncNow} disabled={syncing || !ytToken} aria-label="Check for new subscriptions" title="Check for new subscriptions">
-            <SyncIcon spinning={syncing} />
+          <nav className="workspaces grow" aria-label="Workspaces">
+            <NavLink to="/" end>1:home</NavLink>
+            {sortedFolders.map((f, i) => (
+              <NavLink key={f.id} to={`/f/${f.id}`}>{i + 2}:{workspaceName(f.name)}</NavLink>
+            ))}
+          </nav>
+          {mode === 'demo' && <span className="tag">demo</span>}
+          <button className={`sync-status${ytToken ? '' : ' off'}`} onClick={syncNow} disabled={syncing || !ytToken}
+            aria-label="Check for new subscriptions" title="Check for new subscriptions">
+            {syncing ? <><SyncIcon spinning /> sync…</> : ytToken ? <>● {sinceLabel(meta?.lastSyncAt)}</> : <>○ offline</>}
           </button>
         </header>
         {!ytToken && (

@@ -40,7 +40,7 @@ Run `npm test` and `npm run build` before deploying. `TEST_PLAN.md` lists the ma
   once and show a toast with Undo (Ctrl/Cmd+Z works too). Snapshots restore categories/folders with the same id, order
   and channel memberships via `Store.restoreCategory` / `restoreFolder`.
 - **Category look** (`src/components/CategoryIcon.tsx`): each category shows either its `emoji` or its `color` dot.
-- **Display modes** (`src/theme.ts`): System, Light, Dark, Black, Sepia, saved per device in localStorage and applied as
+- **Display modes** (`src/theme.ts`): System, Light, Dark (Nord), Black, Warm (id `sepia`), saved per device in localStorage and applied as
   `data-theme` on `<html>` before the first render. Colors live in CSS variables in `src/styles.css`.
 - **Storage** (`src/data/firestoreStore.ts`): Firestore under `users/{uid}/categories`, `users/{uid}/folders`,
   `users/{uid}/channels` and `users/{uid}/meta/sync`. `firestore.rules` allows each user only their own subtree. Listener errors set

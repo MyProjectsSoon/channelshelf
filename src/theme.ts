@@ -1,18 +1,18 @@
 /** Display modes. Saved per device (a phone may want Black while the PC stays Light). */
 export const THEMES = [
-  { id: 'system', label: 'System', hint: 'Legal pad by day, chalkboard by night' },
-  { id: 'light', label: 'Light', hint: 'Yellow legal pad' },
-  { id: 'dark', label: 'Dark', hint: 'Chalkboard in a wood frame' },
-  { id: 'black', label: 'Black', hint: 'Night pad, pure black for OLED' },
-  { id: 'sepia', label: 'Sepia', hint: 'Aged parchment notebook' },
+  { id: 'system', label: 'System', hint: 'Snow by day, Nord by night' },
+  { id: 'light', label: 'Light', hint: 'Snow: pale grey tiles' },
+  { id: 'dark', label: 'Dark', hint: 'Nord: slate tiles, frost blue' },
+  { id: 'black', label: 'Black', hint: 'Pure black for OLED' },
+  { id: 'sepia', label: 'Warm', hint: 'Brown-grey tiles, amber' },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]['id'];
 
 const KEY = 'channelshelf-theme';
-/** Browser toolbar color per resolved theme; matches the leather/wood top bar (--leather) in styles.css. */
+/** Browser toolbar color per resolved theme; matches the workspace bar (--bar) in styles.css. */
 const BAR: Record<Exclude<ThemeId, 'system'>, string> = {
-  light: '#7b4a29', dark: '#6f4828', black: '#000000', sepia: '#5c2a1d',
+  light: '#c7cfdc', dark: '#242933', black: '#0b0c0f', sepia: '#1d2021',
 };
 
 const media = () => (typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: light)') : null);

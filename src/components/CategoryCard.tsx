@@ -15,23 +15,35 @@ export const CategoryCard = forwardRef<HTMLAnchorElement, CardProps>(function Ca
   { cat, active, className, style, ...rest },
   ref,
 ) {
-  const list = active.filter((ch) => ch.categoryIds.includes(cat.id));
+  const list = active.filter((ch) => ch.categoryIds.includes(cat.id)).sort((a, b) => a.title.localeCompare(b.title));
+  const shown = list.slice(0, 4);
   return (
     <Link
       ref={ref}
       to={`/c/${cat.id}`}
       className={`cat-card${cat.emoji ? ' cat-card-emoji' : ''}${className ? ` ${className}` : ''}`}
       style={{ ...chipStyle(cat), ...style }}
+      aria-label={`${cat.name}, ${plural(list.length, 'channel')}`}
       {...rest}
     >
-      {cat.emoji && <CategoryIcon cat={cat} size="lg" />}
-      <div className="cat-name">{cat.name}</div>
-      <div className="muted small">{plural(list.length, 'channel')}</div>
-      <div className="avatar-stack">
-        {list.slice(0, 5).map((ch) => (
-          <img key={ch.id} src={ch.thumbnail} alt="" referrerPolicy="no-referrer" draggable={false} />
-        ))}
-        {list.length > 5 && <span className="more">+{list.length - 5}</span>}
+      <div className="tile-head">
+        <span className="cat-name"><CategoryIcon cat={cat} /><span>{cat.name.toLowerCase()}/</span></span>
+        <span className="count">{list.length}</span>
+      </div>
+      <div className="cat-list">
+        {shown.length ? (
+          <ul>
+            {shown.map((ch) => (
+              <li key={ch.id}>
+                <img src={ch.thumbnail} alt="" referrerPolicy="no-referrer" draggable={false} />
+                <span>{ch.title}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <span className="none">empty</span>
+        )}
+        {list.length > shown.length && <span className="more">+{list.length - shown.length} more</span>}
       </div>
     </Link>
   );

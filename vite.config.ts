@@ -12,8 +12,8 @@ export default defineConfig({
         name: 'YouTube Shelf',
         short_name: 'YouTube Shelf',
         description: 'Sort your YouTube subscriptions into categories.',
-        theme_color: '#7b4a29',
-        background_color: '#4a2b17',
+        theme_color: '#242933',
+        background_color: '#2e3440',
         display: 'standalone',
         start_url: '/',
         icons: [
@@ -26,7 +26,7 @@ export default defineConfig({
         // Opens the app when the user taps a "new subscription" notification.
         importScripts: ['sw-notify.js'],
         navigateFallbackDenylist: [/^\/__\//],
-        // Keep the handwriting fonts after the first visit so the notepad look also works offline.
+        // Keep the web fonts after the first visit so the look also works offline.
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\//,

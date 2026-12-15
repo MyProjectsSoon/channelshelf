@@ -38,7 +38,7 @@ export function Home() {
     <>
       <div className="page-head row">
         <div className="grow">
-          <h1>Your categories</h1>
+          <h1>home</h1>
           <p className="muted">
             {plural(active.length, 'channel')} · {plural(categories.length, 'category', 'categories')}
             {folders.length > 0 && ` · ${plural(folders.length, 'folder')}`}
@@ -61,11 +61,11 @@ export function Home() {
 
       {uncategorized.length > 0 && (
         <Link to="/channels?filter=none" className="callout">
-          <div>
-            <strong>{plural(uncategorized.length, 'channel')} without a category</strong>
-            <div className="muted small">Tap to sort them</div>
-          </div>
-          <span className="btn btn-small btn-primary">Sort now</span>
+          <span className="tile-head"><span>inbox</span><span>{uncategorized.length} new</span></span>
+          <span className="callout-body">
+            {plural(uncategorized.length, 'channel')} without a category
+            <span className="callout-go">sort ↵</span>
+          </span>
         </Link>
       )}
 
